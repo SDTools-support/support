@@ -1447,7 +1447,7 @@ end
 if nargout==0;
     if isfield(RO,'cf');cf=RO.cf;else;cf=feplot;end
     cf.DefF={};cf.SelF{1}=sel;
-    cf.def=d1;clf(cf.opt(1));
+    d1.TR=[];cf.def=d1;clf(cf.opt(1));
     if ~isfield(RO,'cfos'); RO.cfos={'d.',{'FiCevalZ'},'p.',{'ImToFigN','WrW49c'}};end
     sdth.os(cf.opt(1),RO.cfos{:});
 
