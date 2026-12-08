@@ -352,7 +352,12 @@ else
   R1=sdth.sfield('addselected',R1,RO,'ModalFilter');
   if isfield(RO,'UseLong');R1.UseLong=RO.UseLong;end
   d1=feval(RO.EigFcn{:},R1,SE);%fe_homo('dftEig')
-  if ~isfield(R1,'ModalFilter')||isempty(RO.ModalFilter);
+  if isfield(SE.TR,'Filter'); 
+    if jpar==1
+     d1.Filter=SE.TR.Filter;RO.Group=SE.TR.Filter.mFilt;
+     d1.Filter.pdef=[d1.Filter.pdef d1.Filter.pdef]; % Long
+    end
+  elseif ~isfield(R1,'ModalFilter')||isempty(RO.ModalFilter);
   elseif abs(R1.ModalFilter-R1.val(1))<1e-4
     m=SE.K{1};z=spalloc(size(m,1),size(m,2),1);k=SE.K{2};
     m=[m z;z m];k=[k z;z k];%feutilb('dtkt',[real(d1.def);imag(d1.def)],{m,k})    
