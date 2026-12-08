@@ -355,7 +355,17 @@ else
   if isfield(SE.TR,'Filter'); 
     if jpar==1
      d1.Filter=SE.TR.Filter;RO.Group=SE.TR.Filter.mFilt;
-     d1.Filter.pdef=[d1.Filter.pdef d1.Filter.pdef]; % Long
+     m=SE.K{1};z=spalloc(size(m,1),size(m,2),1);k=SE.K{2};
+     m=[m z;z m];k=[k z;z k];%feutilb('dtkt',[real(d1.def);imag(d1.def)],{m,k})
+     r1=d1.Filter.def; 
+     if size(r1,1)<size(m,1) % Need to have real and imag
+      z=zeros(size(r1));r1=[r1 z;z r1]; %#ok<AGROW>
+      for j2=2:size(RO.Group,1)
+        i4=RO.Group{j2,2};RO.Group{j2,2}=[i4(:);i4(:)+size(z,2)]; 
+      end
+     end
+     d1.Filter.pdef=pinv(r1'*m*r1)*(r1'*m); 
+     %d1.Filter.pdef=[d1.Filter.pdef d1.Filter.pdef]/sqrt(2); % Long
     end
   elseif ~isfield(R1,'ModalFilter')||isempty(RO.ModalFilter);
   elseif abs(R1.ModalFilter-R1.val(1))<1e-4
@@ -384,10 +394,11 @@ try
  Nm=size(d1.def,2);
  i1=reshape(1:size(def.def,2),[],size(RO.RangeNc.val,1))';
  if isfield(def,'Filter')&&isfield(RO,'Group')
-  %% energy groups
+  %% kinetic energy mode groups
   for j2=2:size(RO.Group,1)
+   [i3,def]=cdm.xlabind(def,2,RO.Group{j2,1});
    r2=sum((def.Filter.pdef(RO.Group{j2,2},:)*def.def).^2)';
-   def.data(:,2+j2)=r2;def.Xlab{2}{2+j2}=RO.Group{j2,1};
+   def.data(:,i3)=r2;
   end
   def=fe_def('subdef',def,reshape(i1,[],1));
  elseif isfield(def,'Filter')
@@ -448,8 +459,9 @@ if RO.NeedHist
      'Xlab',{{'kx','Mode'}}, ...
      'Y',reshape(def.data(:,1),size(def.Range.val,1),[]));
  if isfield(RO,'Group')
-  hist.X{3}=def.Xlab{2}([1 3:end]);
-  hist.Y=reshape(def.data(:,[1 3:end]),size(def.Range.val,1),[],size(def.data,2)-1);
+  i3=cdm.xlabind(def,2,RO.Group{2,1});
+  hist.X{3}=def.Xlab{2}([1 i3:end]);
+  hist.Y=reshape(def.data(:,[1 i3:end]),size(def.Range.val,1),[],size(def.data,2)-1);
   hist.Group=RO.Group; 
  end
  if isfield(SE,'dof_in') % OutIn
@@ -1501,11 +1513,12 @@ elseif norm(hist.Y(isfinite(hist.Y)),'inf')>1e4&&size(hist.Y,3)==1
  plot(hist.Y/1000,r1);xlabel('Frequency [kHz]');ylabel(st);
 elseif isfield(hist,'Group');
  r2=repmat(hist.X{1}(:,1),1,size(hist.Y,2));
- r3=reshape(hist.Y(:,:,3:end),size(hist.Y,1)*size(hist.Y,2),[]);
+ i3=find(strcmpi(hist.X{3},hist.Group{2}));
+ r3=reshape(hist.Y(:,:,i3:end),size(hist.Y,1)*size(hist.Y,2),[]);
  r3(:,end+1)=1-sum(r3,2);cmap=[vertcat(hist.Group{2:end,3});.5 .5 .5];
  r3=r3*cmap;r3=reshape(r3,[size(r2,1) size(r2,2) 3]);
  clf;
- h=patch(reshape(hist.Y(:,:,1),size(r2)),r2,r3);
+ h=patch(reshape(hist.Y(:,:,1),size(r2)),r2,r3,'facecolor','none');
  r3=reshape(hist.Y(:,:,3),[],1)*hist.Group{2,3};
  xlabel('Frequency [Hz]');ylabel(st);
  cdm.urnOsM('fe_homo.DfpViewHistGroup',h.Parent);
